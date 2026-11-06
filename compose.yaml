@@ -1,0 +1,30 @@
+services:
+  dbservice:
+    # Use the MySQL image
+    # Pinning a specific version is more stable than using latest
+    image: mysql:latest
+
+    # Name of the Docker container
+    container_name: xiaoandb
+
+    environment:
+      # Set the MySQL root password from an environment variable
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+
+      # Create the xiaoan database
+      # Use xiaoan as the default if MYSQL_DATABASE is not set
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-xiaoan}
+
+    ports:
+      # Host port : Container port
+      # Connect to MySQL from the Mac through localhost:3307
+      - "3307:3306"
+
+    volumes:
+      # Mount the named volume to MySQL's data directory
+      # Database data survives even if the container is deleted
+      - xiaoan-data:/var/lib/mysql
+
+# Define the named volume used above
+volumes:
+  xiaoan-data:
