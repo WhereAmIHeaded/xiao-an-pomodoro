@@ -1,4 +1,4 @@
-# Xiao An | Pomodoro Timer & Study Tracker
+# 小安 | 番茄钟
 
 An independent Java and Spring Boot project for tracking study sessions and time spent on tasks.
 
