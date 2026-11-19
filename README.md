@@ -1,6 +1,6 @@
 # 小安 | 番茄钟
 
-An independent Java and Spring Boot project for tracking study sessions and time spent on tasks.
+A Java and Spring Boot project for tracking study and organizing study data.
 
 ## Published repository
 
