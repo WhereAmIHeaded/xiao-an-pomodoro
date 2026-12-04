@@ -12,7 +12,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping(path = "/contacts", version = "1")
+@RequestMapping(path = "/contacts/public", version = "1")
 @RequiredArgsConstructor
 public class ContactController {
 

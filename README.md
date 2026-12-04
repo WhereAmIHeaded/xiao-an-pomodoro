@@ -1,56 +1,97 @@
-# Xiao An — Study Timer & Task Tracker
+# Xiao An
 
-## Project Overview
+Xiao An is a Java/Spring Boot backend for tracking study sessions. It also
+contains registration/login and public/internal contact-message endpoints.
+The current source uses Java 21, Spring Boot 4.1.1, Spring Security, Spring
+Data JPA, MySQL, and Maven.
 
-I built Xiao An to solve a problem in my own study routine: keeping track of how much time I spend on each task. I use it for my own studying and plan to maintain it long term.
+## Start here
 
-**Development status:** This public branch contains the initial Spring Boot data model and contact APIs. The full-stack workspace described below is implemented locally and is awaiting publication.
+- [Study timer implementation walkthrough](docs/timer-service.md): the request
+  path, each service method, timing calculations, and persistence.
+- [Timer API and migration notes](docs/study-timing.md): request bodies,
+  lifecycle rules, time units, and database-test setup.
+- [Session editing](docs/session-editing.md): sequential task segments, task switching, timing corrections, reopening, and deletion.
+- [Authentication](docs/security.md): login, JWT, Basic authentication, and CSRF.
 
-**Local stack:** React, TypeScript, Java 21, Spring Boot, Spring Security, Spring Data JPA, MySQL
+## Request flow
 
-## Core Features & Demo
+```text
+HTTP request
+  → Spring Security (authentication and CSRF)
+  → Controller (HTTP mapping and request validation)
+  → Service (ownership, business rules, transactions)
+  → Spring Data JPA Repository
+  → Hibernate → MySQL
+  → response DTO → JSON
+```
 
-- **Study by Timer:** Count up, pause or resume, and adjust elapsed time. Refreshing restores the active draft in a paused state.
-- **Task tracking:** Manage tasks and switch between them during a session. A → B → A adds both periods to A’s total.
-- **Study records:** Save completed sessions with optional notes and ratings, add or edit past records, and review calendar activity, streaks, and per-task totals.
+Application controllers receive the `/api/{version}` prefix from `WebConfig`.
+Timer routes use `/api/1/study`. Each study session supports sequential task
+segments: switch tasks live, return to the same task later, and edit segment
+history without allowing overlaps. Controllers obtain the caller's ID from the
+authenticated principal; timer request bodies do not choose their owner.
 
-**Local demo flow:** Pick a task → start the timer → switch tasks → refresh and resume → finish and review the saved session.
+## Source map
 
-## System Architecture
+| Package | Responsibility |
+| --- | --- |
+| `auth` | Registration, login, user DTOs, and user repository |
+| `security` | Password authentication, JWT validation, CSRF, and access rules |
+| `studyByTimer` | Session endpoints, timer business logic, clock, and repositories |
+| `entity` | JPA models, relationships, and duration conversion |
+| `dto` | Timer requests and `SessionResponse` |
+| `contactus`, `contactusinternal` | Contact-message endpoints and persistence |
+| `tool` | Web configuration, auditing, and exception handling |
 
-React and TypeScript run the active timer in the browser and keep a draft in browser storage. On finish, the Spring Boot API receives the study date, session duration, and time per task. Spring Data JPA persists completed records in MySQL.
+The contact GET handlers currently return descriptive strings; they do not
+query stored messages. The timer API can reference an existing owned task,
+and the workspace controller exposes task creation/status, calendar summaries, per-date sessions and task study history.
 
-## Development Milestones
+## Local development
 
-| Milestone | Status | Scope |
-| --- | --- | --- |
-| P0 — Study workspace | Implemented locally | Accounts, tasks, count-up timer, and study history |
-| P1 — Timer reliability | Implemented locally | Draft recovery, single-tab control, and retry-safe saves |
-| P2 — Pomodoro mode | Planned | A separate countdown mode with focus rounds and scheduled breaks |
-| P3 — Production readiness | Planned | AWS deployment, CI, repeatable database migrations, and basic monitoring |
+Use JDK 21 and a configured MySQL database. The application listens on port
+8081 in the checked-in configuration. Supply database settings and the JWT
+signing key locally; do not commit credentials. Standard environment overrides
+are `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`,
+`SPRING_DATASOURCE_PASSWORD`, and `JWT_SECRET`. The optional ignored
+`.env.local` file uses Java properties syntax.
 
-## Engineering Highlights
-
-- **Draft recovery:** Store drafts per account in localStorage and coordinate timer ownership across tabs with Web Locks and BroadcastChannel.
-- **Retry-safe saves:** Reuse a UUID submission ID to recover a saved record after a lost response. Use a transaction and a per-user database write lock to update the session and study total together.
-- **Server-side checks:** Use JWT authentication and CSRF tokens for writes, check session and task ownership, and reject task durations that exceed the session duration.
-
-## Testing & Reliability
-
-The local version includes JUnit and MockMvc tests for security and validation, Vitest tests for timer calculations and API behavior, and Playwright scenarios for UI and live save retries. The opt-in MySQL suite checks ownership, rollback, and concurrent retries on a disposable database.
-
-## Limitations & Roadmap
-
-Active drafts stay in the current browser and require Web Locks and BroadcastChannel. Saved records keep accumulated task durations. The current model omits task-switch timestamps and pause history. Pomodoro mode is next, followed by production readiness and AWS deployment.
-
-## Getting Started
-
-For the **currently published backend**, install JDK 21 and Docker with Docker Compose. Run from the repository root:
-
-~~~sh
-export MYSQL_ROOT_PASSWORD='<choose-a-local-password>'
-export DATABASE_PASSWORD="$MYSQL_ROOT_PASSWORD"
+```sh
 ./mvnw spring-boot:run
-~~~
+```
 
-The backend uses port 8081. The local full-stack workspace and its frontend setup will be published together.
+The current `application.properties` uses `ddl-auto=update`. Review the
+[migration notes](docs/study-timing.md#迁移与历史数据) before using an existing
+database; schema auto-update does not establish that historical data is valid.
+
+## Verification
+
+Run the isolated security and timer-rule tests:
+
+```sh
+./mvnw -o -Dtest=SessionEditingTest,SecurityFlowTest,TimerRulesTest test
+```
+
+Remove `-o` if Maven dependencies need downloading. MySQL integration tests
+require a separate disposable database and explicit `TIMER_TEST_URL`; see the
+[test instructions](docs/study-timing.md#测试). They use `create-drop`.
+
+Test sources describe intended checks, not proof of a successful current run.
+Optional task validation, session editing, and HTTP security checks are covered by
+`TimerRulesTest`, `SessionEditingTest`, and `SecurityFlowTest`.
+
+## Frontend
+
+The React + TypeScript study workspace is in [`frontend/`](frontend/README.md).
+With the backend running on port 8081:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open http://localhost:5173. The frontend uses the existing JWT and CSRF flow
+through a Vite development proxy. See the frontend README for API coverage,
+verification commands, deployment notes and current backend limitations.

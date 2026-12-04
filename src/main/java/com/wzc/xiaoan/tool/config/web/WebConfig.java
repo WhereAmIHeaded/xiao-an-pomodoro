@@ -6,11 +6,13 @@ import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
-public class WebConfig implements WebMvcConfigurer {
+public class
+WebConfig implements WebMvcConfigurer {
 
     @Override
     public void configurePathMatch(PathMatchConfigurer configurer) {
-        configurer.addPathPrefix("/api/{version}", clazz -> true);
+        configurer.addPathPrefix("/api/{version}",
+                clazz -> clazz.getPackageName().startsWith("com.wzc.xiaoan."));
     }
 
     @Override

@@ -1,6 +1,6 @@
 package com.wzc.xiaoan.contactus.entity;
 
-import com.wzc.xiaoan.tool.entity.BaseEntity;
+import com.wzc.xiaoan.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

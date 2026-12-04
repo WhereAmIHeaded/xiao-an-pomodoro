@@ -21,11 +21,29 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<Map<String,String>> status(org.springframework.web.server.ResponseStatusException ex) {
+        return ResponseEntity.status(ex.getStatusCode()).body(Map.of("message", ex.getReason()==null ? "Resource unavailable" : ex.getReason()));
+    }
+    @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class,
+        org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<Map<String,String>> malformed(Exception ex) {
+        return ResponseEntity.badRequest().body(Map.of("message","Invalid request"));
+    }
+    @ExceptionHandler({org.springframework.dao.DataIntegrityViolationException.class,
+        org.springframework.dao.PessimisticLockingFailureException.class})
+    public ResponseEntity<Map<String,String>> conflict(Exception ex) {
+        return ResponseEntity.status(409).body(Map.of("message","Concurrent update or constraint conflict"));
+    }
+    @ExceptionHandler(org.springframework.security.core.AuthenticationException.class)
+    public ResponseEntity<Map<String,String>> authentication(Exception ex) {
+        return ResponseEntity.status(401).body(Map.of("message","Authentication required"));
+    }
     @ExceptionHandler(Exception.class) //通用exception,最后手段，像下面那样最好
     public ResponseEntity<ErrorResponseDto> handleException(Exception exception, WebRequest webRequest) {
         ErrorResponseDto errorResponseDto = new ErrorResponseDto(
                 webRequest.getDescription(false), HttpStatus.INTERNAL_SERVER_ERROR,
-                exception.getMessage(), LocalDateTime.now());
+                "Internal server error", LocalDateTime.now());
         return new ResponseEntity<>(errorResponseDto, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
@@ -57,7 +75,8 @@ public class GlobalExceptionHandler {
 //    public ResponseEntity<ErrorResponseDto> handleNullException(Exception exception, WebRequest webRequest) {
 //        ErrorResponseDto errorResponseDto = new ErrorResponseDto(
 //                webRequest.getDescription(false), HttpStatus.INTERNAL_SERVER_ERROR,
-//                "A NullPointerException occurred due to : "+exception.getMessage(), LocalDateTime.now());
+//                "A NullPointerException occurred due to : "+"Internal server error", LocalDateTime.now());
 //        return new ResponseEntity<>(errorResponseDto, HttpStatus.INTERNAL_SERVER_ERROR);
 //    }
 }
+

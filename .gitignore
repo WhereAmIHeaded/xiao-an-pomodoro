@@ -35,7 +35,35 @@ build/
 
 .env
 
-.env
-.env.*
+# Local JWT signing key
+.env.local
+
+# Frontend local environment and build output
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.env.local
+/frontend/test-results/
+/frontend/playwright-report/
+
+# Local database backups (private)
+.local-backups/
+
+# Private environment files (only sanitized examples may be committed)
+.env*
+!.env.example
+!.env.sample
+
+# Secrets and local data
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.log
+/logs/
 .DS_Store
-.idea/
+node_modules/
+*.sqlite
+*.sqlite3
+*.db

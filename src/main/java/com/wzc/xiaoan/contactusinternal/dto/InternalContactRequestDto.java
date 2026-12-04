@@ -1,14 +1,10 @@
 package com.wzc.xiaoan.contactusinternal.dto;
 
-import com.wzc.xiaoan.contactusinternal.entity.InternalContactMessage;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 
-/**
- * DTO for {@link InternalContactMessage}
- */
 public record InternalContactRequestDto(
 
     @NotBlank(message = "Email can not be empty")

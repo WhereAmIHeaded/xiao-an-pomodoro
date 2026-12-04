@@ -9,7 +9,7 @@ services:
 
     environment:
       # Set the MySQL root password from an environment variable
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
 
       # Create the xiaoan database
       # Use xiaoan as the default if MYSQL_DATABASE is not set

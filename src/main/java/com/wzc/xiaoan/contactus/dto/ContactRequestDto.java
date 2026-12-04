@@ -1,14 +1,10 @@
 package com.wzc.xiaoan.contactus.dto;
 
-import com.wzc.xiaoan.contactus.entity.ContactMessage;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 
-/**
- * DTO for {@link ContactMessage}
- */
 public record ContactRequestDto(
 
     //String name, String email, String subject, String message
